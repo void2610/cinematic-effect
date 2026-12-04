@@ -4,6 +4,8 @@
 
 ### Added
 
+- `CinematicSequence.WithoutWaits` を追加。待つ段 (PlayAndAwait / Delay) を落とし、
+  残す演出の開始と停止だけを並べたシーケンスを作る (スキップ中に演出を待たず、終わった後の見た目へ揃える用途)
 - `ICinematicEffect.IsPlayingChanged` / `CinematicEffectDirector.EffectPlayingChanged` を追加。
   再生状態をポーリングせずに追えるようにするためのイベント
 
