@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -6,13 +7,15 @@ namespace Void2610.CinematicEffect
 {
     /// <summary>
     /// パーリンノイズを使ったゆっくりとした滑らかなカメラ揺れ演出。
+    /// 揺らす対象は <see cref="CameraShake.ResolveShakeTargets"/> に従う (既定はカメラ)。
     /// </summary>
     public sealed class CameraPerlinShakeEffect : ConfigurableCinematicEffectBase<CameraPerlinShakeConfig>
     {
         public override string EffectName => "カメラ揺れ（パーリンノイズ）";
 
-        private Vector3 _startPosition;
-        private Camera _cam;
+        private IReadOnlyList<Transform> _targets;
+        private Vector3[] _startPositions;
+        private Vector3 _offset;
 
         public CameraPerlinShakeEffect() : base()
         {
@@ -21,25 +24,26 @@ namespace Void2610.CinematicEffect
 
         protected override async UniTask OnStopAsync(CancellationToken ct)
         {
-            if (_cam == null) return;
+            if (_targets == null) return;
 
-            // 現在位置からスタート位置へスムーズに補間して戻す
-            var currentPosition = _cam.transform.position;
+            // 現在のずれから基準位置へスムーズに補間して戻す
+            var currentOffset = _offset;
             await AnimateBlendAsync(0f, 1f, CurrentConfig.ExitDuration, CurrentConfig.Ease, t =>
             {
-                if (_cam != null)
-                    _cam.transform.position = Vector3.Lerp(currentPosition, _startPosition, t);
+                _offset = Vector3.Lerp(currentOffset, Vector3.zero, t);
+                CameraShake.MoveTargets(_targets, _startPositions, _offset);
             }, ct);
 
-            if (_cam != null) _cam.transform.position = _startPosition;
+            OnResetImmediate();
         }
 
         protected override async UniTask OnPlayAsync(CancellationToken ct)
         {
-            _cam = Camera.main;
-            if (_cam == null) return;
+            _targets = CameraShake.Instance.ResolveShakeTargets();
+            if (_targets.Count == 0) return;
 
-            _startPosition = _cam.transform.position;
+            _startPositions = new Vector3[_targets.Count];
+            for (var i = 0; i < _targets.Count; i++) _startPositions[i] = _targets[i].position;
             // サンプリング開始位置をランダムにして単調にならないようにする
             var seed = Random.value * 1000f;
             // 開始時点のノイズ値を基準にすることで elapsed=0 のオフセットが必ず 0 になる
@@ -51,7 +55,8 @@ namespace Void2610.CinematicEffect
             {
                 var x = (Mathf.PerlinNoise(seed + elapsed * CurrentConfig.Speed, 0f) - baseX) * 2f * CurrentConfig.Magnitude;
                 var y = (Mathf.PerlinNoise(0f, seed + elapsed * CurrentConfig.Speed) - baseY) * 2f * CurrentConfig.Magnitude;
-                _cam.transform.position = _startPosition + new Vector3(x, y, 0f);
+                _offset = new Vector3(x, y, 0f);
+                CameraShake.MoveTargets(_targets, _startPositions, _offset);
 
                 elapsed += Time.deltaTime;
                 await UniTask.Yield(ct);
@@ -60,7 +65,10 @@ namespace Void2610.CinematicEffect
 
         protected override void OnResetImmediate()
         {
-            if (_cam != null) _cam.transform.position = _startPosition;
+            if (_targets == null) return;
+            _offset = Vector3.zero;
+            CameraShake.MoveTargets(_targets, _startPositions, _offset);
+            _targets = null;
         }
     }
 }

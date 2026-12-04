@@ -4,6 +4,9 @@
 
 ### Added
 
+- `CameraShake.SetShakeTargets` を追加。カメラの代わりに揺らす Transform を指定できる。
+  UI をカメラに付けた Canvas (Screen Space - Camera) はカメラと一緒に動き、カメラを揺らしても画面が揺れて見えないため、
+  何を揺らすかをプロジェクト側で選べるようにする。`CameraShakeEffect` と `CameraPerlinShakeEffect` の両方がこの指定に従う
 - `ICinematicEffect.IsPlayingChanged` / `CinematicEffectDirector.EffectPlayingChanged` を追加。
   再生状態をポーリングせずに追えるようにするためのイベント
 
