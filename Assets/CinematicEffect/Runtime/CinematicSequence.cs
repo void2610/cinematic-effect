@@ -99,6 +99,20 @@ namespace Void2610.CinematicEffect
             return this;
         }
 
+        /// <summary>
+        /// 待つ段 (PlayAndAwait と Delay) を落とし、残す演出の開始 (Play) と停止 (Stop) だけを並べた新しいシーケンスを作る。
+        /// 一度きりの演出を飛ばしつつ、最後まで再生したときに残る見た目へ揃えたいとき (スキップ等) に使う
+        /// </summary>
+        public CinematicSequence WithoutWaits()
+        {
+            var result = new CinematicSequence();
+            foreach (var step in _steps)
+            {
+                if (step.Kind is StepKind.Play or StepKind.Stop) result._steps.Add(step);
+            }
+            return result;
+        }
+
         /// <summary><see cref="CinematicDirector"/> がステップを読み取るための公開プロパティ。</summary>
         internal IReadOnlyList<Step> Steps => _steps;
     }
