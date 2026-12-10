@@ -34,12 +34,16 @@ namespace Void2610.CinematicEffect
             public float DelaySeconds { get; }
             public CinematicEffectConfig Config { get; }
 
-            public Step(StepKind kind, Type effectType = null, float delaySeconds = 0f, CinematicEffectConfig config = null)
+            /// <summary>掛かり始めと解けの時間を 0 にして、即座に終わった後の見た目にするか。</summary>
+            public bool Instant { get; }
+
+            public Step(StepKind kind, Type effectType = null, float delaySeconds = 0f, CinematicEffectConfig config = null, bool instant = false)
             {
                 Kind = kind;
                 EffectType = effectType;
                 DelaySeconds = delaySeconds;
                 Config = config;
+                Instant = instant;
             }
         }
 
@@ -101,6 +105,7 @@ namespace Void2610.CinematicEffect
 
         /// <summary>
         /// 待つ段 (PlayAndAwait と Delay) を落とし、残す演出の開始 (Play) と停止 (Stop) だけを並べた新しいシーケンスを作る。
+        /// 残す段も掛かり始めと解けの時間を 0 にして即座に済ませる。
         /// 一度きりの演出を飛ばしつつ、最後まで再生したときに残る見た目へ揃えたいとき (スキップ等) に使う
         /// </summary>
         public CinematicSequence WithoutWaits()
@@ -108,7 +113,7 @@ namespace Void2610.CinematicEffect
             var result = new CinematicSequence();
             foreach (var step in _steps)
             {
-                if (step.Kind is StepKind.Play or StepKind.Stop) result._steps.Add(step);
+                if (step.Kind is StepKind.Play or StepKind.Stop) result._steps.Add(new Step(step.Kind, step.EffectType, config: step.Config, instant: true));
             }
             return result;
         }

@@ -37,6 +37,8 @@ namespace Void2610.CinematicEffect
 
         public void ResetConfig() => CurrentConfig = (TConfig)_defaultConfig.Clone();
 
+        public void DropTransitions() => CurrentConfig = (TConfig)CurrentConfig.WithoutTransitions();
+
         public void ApplyConfig(CinematicEffectConfig config)
         {
             if (config is not TConfig typedConfig)

@@ -9,6 +9,9 @@ namespace Void2610.CinematicEffect
     public abstract class CinematicEffectConfig
     {
         public abstract CinematicEffectConfig Clone();
+
+        /// <summary>掛かり始めと解けの時間を 0 にした複製を返す。時間を持たない設定はそのまま複製する。</summary>
+        public virtual CinematicEffectConfig WithoutTransitions() => Clone();
     }
 
     [Serializable]
@@ -29,6 +32,14 @@ namespace Void2610.CinematicEffect
             this.enterDuration = enterDuration;
             this.exitDuration = exitDuration;
             this.ease = ease;
+        }
+
+        public override CinematicEffectConfig WithoutTransitions()
+        {
+            var config = (TimedEffectConfig)Clone();
+            config.enterDuration = 0f;
+            config.exitDuration = 0f;
+            return config;
         }
     }
 

@@ -87,6 +87,11 @@ namespace Void2610.CinematicEffect
                     {
                         configurableEffect.ResetConfig();
                     }
+
+                    if (step.Instant)
+                    {
+                        configurableEffect.DropTransitions();
+                    }
                 }
                 else if (step.Config != null)
                 {
