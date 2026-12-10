@@ -6,6 +6,9 @@ namespace Void2610.CinematicEffect
     {
         public void ApplyConfig(CinematicEffectConfig config);
         public void ResetConfig();
+
+        /// <summary>いまの設定の掛かり始めと解けの時間を 0 にする。</summary>
+        public void DropTransitions();
     }
 
     public abstract class ConfigurableCinematicEffectBase<TConfig> : CinematicEffectBase, IConfigurableCinematicEffect
@@ -23,6 +26,8 @@ namespace Void2610.CinematicEffect
         }
 
         public void ResetConfig() => CurrentConfig = (TConfig)_defaultConfig.Clone();
+
+        public void DropTransitions() => CurrentConfig = (TConfig)CurrentConfig.WithoutTransitions();
 
         public void ApplyConfig(CinematicEffectConfig config)
         {
